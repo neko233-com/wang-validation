@@ -1,0 +1,49 @@
+import "../src/lib.wang" as validation;
+
+@Test
+fn non_empty_and_numeric_checks() {
+    Assert(validation.IsNotEmpty(" wang "));
+    Assert(!validation.IsNotEmpty("   "));
+    Assert(validation.IsNumeric("-12.5"));
+    Assert(validation.IsNumeric("42"));
+    Assert(!validation.IsNumeric("1.2.3"));
+    Assert(!validation.IsNumeric("12a"));
+}
+
+@Test
+fn email_checks() {
+    Assert(validation.IsEmail("player@example.com"));
+    Assert(!validation.IsEmail("bad"));
+    Assert(!validation.IsEmail("@example.com"));
+    Assert(!validation.IsEmail("a@b"));
+    Assert(!validation.IsEmail("a@@b.com"));
+    Assert(!validation.IsEmail("a@b..com"));
+}
+
+@Test
+fn url_checks() {
+    Assert(validation.IsUrl("https://wang.example/a"));
+    Assert(validation.IsUrl("http://localhost:8080"));
+    Assert(!validation.IsUrl("ftp://example.com"));
+    Assert(!validation.IsUrl("https://"));
+}
+
+@Test
+fn phone_checks() {
+    Assert(validation.IsPhone("+8613800138000"));
+    Assert(validation.IsPhone("13800138000"));
+    Assert(!validation.IsPhone("123"));
+    Assert(!validation.IsPhone("138-0013-8000"));
+}
+
+@Test
+fn result_records_carry_field_and_message() {
+    let ok = validation.RangeField("age", 18, 0, 120);
+    Assert(ok.Ok);
+    AssertEq(ok.Field, "age");
+    AssertEq(ok.Message, "");
+    let bad = validation.EmailField("email", "nope");
+    Assert(!bad.Ok);
+    AssertEq(bad.Field, "email");
+    Assert(bad.Message != "");
+}
