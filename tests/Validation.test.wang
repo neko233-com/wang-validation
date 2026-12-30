@@ -1,74 +1,78 @@
-import "../src/lib.wang" as validation;
+import "../src/Validation.wang" as Validation;
 
 @Test
-fn non_empty_and_numeric_checks() {
-    Assert(validation.IsNotEmpty(" wang "));
-    Assert(!validation.IsNotEmpty("   "));
-    Assert(validation.IsNumeric("-12.5"));
-    Assert(validation.IsNumeric("42"));
-    Assert(!validation.IsNumeric("1.2.3"));
-    Assert(!validation.IsNumeric("12a"));
+fn NonEmptyAndNumericChecks() {
+    Assert(Validation.IsNotEmpty(" wang "));
+    Assert(!Validation.IsNotEmpty("   "));
+    Assert(Validation.IsNumeric("-12.5"));
+    Assert(Validation.IsNumeric("42"));
+    Assert(!Validation.IsNumeric("1.2.3"));
+    Assert(!Validation.IsNumeric("12a"));
+    Assert(!Validation.IsNumeric(".") && !Validation.IsNumeric("-.") && !Validation.IsNumeric("+."));
+    Assert(Validation.IsNumeric(".5") && Validation.IsNumeric("5."));
 }
 
 @Test
-fn email_checks() {
-    Assert(validation.IsEmail("player@example.com"));
-    Assert(!validation.IsEmail("bad"));
-    Assert(!validation.IsEmail("@example.com"));
-    Assert(!validation.IsEmail("a@b"));
-    Assert(!validation.IsEmail("a@@b.com"));
-    Assert(!validation.IsEmail("a@b..com"));
+fn EmailChecks() {
+    Assert(Validation.IsEmail("player@example.com"));
+    Assert(!Validation.IsEmail("bad"));
+    Assert(!Validation.IsEmail("@example.com"));
+    Assert(!Validation.IsEmail("a@b"));
+    Assert(!Validation.IsEmail("a@@b.com"));
+    Assert(!Validation.IsEmail("a@b..com"));
+    Assert(!Validation.IsEmail("a@b c.com") && !Validation.IsEmail("a\t@b.com"));
 }
 
 @Test
-fn url_checks() {
-    Assert(validation.IsUrl("https://wang.example/a"));
-    Assert(validation.IsUrl("http://localhost:8080"));
-    Assert(!validation.IsUrl("ftp://example.com"));
-    Assert(!validation.IsUrl("https://"));
+fn UrlChecks() {
+    Assert(Validation.IsUrl("https://wang.example/a"));
+    Assert(Validation.IsUrl("http://localhost:8080"));
+    Assert(!Validation.IsUrl("ftp://example.com"));
+    Assert(!Validation.IsUrl("https://"));
+    Assert(!Validation.IsUrl("https:///only-path") && !Validation.IsUrl("https://?query") && !Validation.IsUrl("https://host with-space"));
 }
 
 @Test
-fn phone_checks() {
-    Assert(validation.IsPhone("+8613800138000"));
-    Assert(validation.IsPhone("13800138000"));
-    Assert(!validation.IsPhone("123"));
-    Assert(!validation.IsPhone("138-0013-8000"));
+fn PhoneChecks() {
+    Assert(Validation.IsPhone("+8613800138000"));
+    Assert(Validation.IsPhone("13800138000"));
+    Assert(!Validation.IsPhone("123"));
+    Assert(!Validation.IsPhone("138-0013-8000"));
 }
 
 @Test
-fn result_records_carry_field_and_message() {
-    let ok = validation.RangeField("age", 18, 0, 120);
+fn ResultRecordsCarryFieldAndMessage() {
+    const ok = Validation.RangeField("age", 18, 0, 120);
     Assert(ok.Ok);
     AssertEq(ok.Field, "age");
     AssertEq(ok.Message, "");
-    let bad = validation.EmailField("email", "nope");
+    const bad = Validation.EmailField("email", "nope");
     Assert(!bad.Ok);
     AssertEq(bad.Field, "email");
     Assert(bad.Message != "");
 }
 
 @Test
-fn validates_ipv4_hex_and_calendar_dates() {
-    Assert(validation.IsIPv4("127.0.0.1") && validation.IsIPv4("255.0.10.9"));
-    Assert(!validation.IsIPv4("256.0.0.1") && !validation.IsIPv4("01.2.3.4") && !validation.IsIPv4("a.b.c.d"));
-    Assert(validation.IsHex("deadBEEF") && validation.IsHex("00"));
-    Assert(!validation.IsHex("abc") && !validation.IsHex("zz"));
-    Assert(validation.IsDate("2024-02-29") && validation.IsDate("2026-12-19"));
-    Assert(!validation.IsDate("2025-02-29") && !validation.IsDate("2026-13-01") && !validation.IsDate("2026-1-1"));
-    Assert(validation.HasLength("  abc  ", 3, 3) && !validation.HasLength("ab", 3, 5));
+fn ValidatesIpv4HexAndCalendarDates() {
+    Assert(Validation.IsIPv4("127.0.0.1") && Validation.IsIPv4("255.0.10.9"));
+    Assert(!Validation.IsIPv4("256.0.0.1") && !Validation.IsIPv4("01.2.3.4") && !Validation.IsIPv4("a.b.c.d"));
+    Assert(Validation.IsHex("deadBEEF") && Validation.IsHex("00"));
+    Assert(!Validation.IsHex("abc") && !Validation.IsHex("zz"));
+    Assert(Validation.IsDate("2024-02-29") && Validation.IsDate("2026-12-19"));
+    Assert(!Validation.IsDate("2025-02-29") && !Validation.IsDate("2026-13-01") && !Validation.IsDate("2026-1-1"));
+    Assert(Validation.HasLength("  abc  ", 3, 3) && !Validation.HasLength("ab", 3, 5));
 }
 
 @Test
-fn collects_multiple_field_failures() {
-    let e = validation.ErrorsNew();
-    validation.AddResult(e, validation.EmailField("email", "bad"));
-    validation.AddCheck(e, "age", validation.InRange(5, 18, 99), "too young");
-    validation.AddCheck(e, "name", true, "unused");
-    Assert(!validation.Ok(e));
-    AssertEq(validation.Count(e), 2);
-    AssertEq(validation.FirstMessage(e), "email: invalid email");
-    let ok = validation.ErrorsNew();
-    validation.AddResult(ok, validation.NonEmptyField("name", "neko"));
-    Assert(validation.Ok(ok) && validation.FirstMessage(ok) == "");
+fn CollectsMultipleFieldFailures() {
+    const e = Validation.ErrorsNew();
+    e.AddResult(Validation.EmailField("email", "bad"));
+    e.AddCheck("age", Validation.InRange(5, 18, 99), "too young");
+    e.AddCheck("name", true, "unused");
+    Assert(!e.Ok());
+    AssertEq(e.Count(), 2);
+    AssertEq(e.FirstMessage(), "email: invalid email");
+    const ok = Validation.ErrorsNew();
+    ok.AddResult(Validation.NonEmptyField("name", "neko"));
+    Assert(ok.Ok() && ok.FirstMessage() == "");
 }

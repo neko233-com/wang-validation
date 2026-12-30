@@ -1,32 +1,25 @@
 ---
 name: wang-validation
-description: "Use structured field-level input validation in Wang application handlers."
+description: "Input shape checks with structured field errors."
 ---
 
-<!-- wang-library-agent-skill:v1 -->
 # wang-validation
 
-Use the exact package API, not a guessed standard-library equivalent.
+- Main development manifest 0.2.0, entry src/Validation.wang, alias Validation. Verify exact current commit and retain the lock; historical tags remain immutable.
+- Read wang.toml, src/Validation.wang, README and AGENTS before use.
+- Consumer dependency: Validation = { git = "https://github.com/neko233-com/wang-validation", branch = "main" }; import Validation;. No dependencies; no legacy aliases.
 
-- Package: `wang-validation`, manifest version `0.1.0`, entry `src/lib.wang`.
-- Source revision: `982dfea6999de82c696b3684962e0e91a8699dd0` (reviewed source, not a release tag).
-- Catalog source evidence: `v0.1.0` (historical proof may differ from the source revision).
-- Declared dependency aliases: none. Preserve a checked lock and the configured shared cache.
-- Read `wang.toml`, `src/lib.wang`, and `README.md` before implementing a consumer; exact signatures and limitations live there. Relative imports are case-sensitive.
-- For a new consumer, the named-ref descriptor is `validation = { git = "https://github.com/neko233-com/wang-validation", branch = "main" }` under `[dependencies]`. Verify the resolved commit against the source you reviewed and retain its exact lock. Import with `import validation;`. Do not silently update an existing lock.
+## API and boundaries
 
-## Choose the API
+Input shape checks with structured field errors. Numeric input needs at least one digit; email/URL reject embedded ASCII whitespace. Basic email/HTTP(S) shape validators are not RFC parsers, identity or endpoint trust. ErrorsNew creates an owned accumulator; use its AddResult, AddCheck, Ok, Count and FirstMessage methods.
 
-`IsEmail`, `IsIPv4`, `InRange`, `NonEmptyField`, `ErrorsNew`, `AddResult`
+## Targeted local verification
 
-- Accumulate ValidationResult records, keep user error fields separate from internal errors, and validate before business mutation.
+```sh
+wang check .
+wang test tests/Validation.test.wang --strict -j 1
+wang test tests/Validation.test.wang --strict --wbc -j 1
+wang test tests/Validation.test.wang --strict --native -j 1
+```
 
-## Boundaries
-
-- Validation helpers are not full RFC parser, identity proof, authorization or endpoint trust.
-
-## Local validation
-
-- Start with `wang check .`; run only the affected existing test group(s): `tests/Validation.test.wang`.
-- Example from repo root: `wang test tests/Validation.test.wang --strict -j 1` and `wang test tests/Validation.test.wang --strict --native -j 1`. These are commands, not new verification receipts. Use only the changed test group during development; use explicit synthetic/local service fixtures and remove only owned scratch processes/files.
-- If the checked compiler or dependency rejects older syntax, migrate intentionally with tests; never disable ownership to hide a diagnostic. Do not claim TLS, live service, platform or production acceptance beyond actual evidence.
+Mac arm64, CWANG=0, exact strict Wang compiler SHA256 19f2689062bb47d7bda30414ebe1b4c352696c47faf16c166d863b6e27d1cc55: 7/7 each on source VM, complete WBC (no fallback), and stock native AOT. Use bounded synthetic fixtures, reuse valid caches, remove owned scratch, avoid unrelated processes/network or GitHub Actions. No cross-platform/production claim beyond actual receipts.

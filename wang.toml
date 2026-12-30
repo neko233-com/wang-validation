@@ -1,7 +1,7 @@
 [package]
 name = "wang-validation"
-version = "0.1.0"
-entry = "src/lib.wang"
+version = "0.2.0"
+entry = "src/Validation.wang"
 description = "String/email/URL/phone/numeric/range validators and validation result records for Wang"
 authors = ["Neko"]
 
